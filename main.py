@@ -31,7 +31,7 @@ def get_db():
 def init_db():
     db = session()
 
-    count=db.query(database_model.Product).count
+    count = db.query(database_model.Product).count()
 
     if count == 0:
         for product in products:
@@ -41,11 +41,24 @@ def init_db():
 init_db()
 
 
+@app.get('/health')
+def health_check():
+    return {"status": "ok"}
+
 @app.get('/products')
 def get_products(db:Session = Depends(get_db)):
 
     db_products = db.query(database_model.Product).all()
 
+    return db_products
+
+@app.get('/products/search')
+def search_products(name: str, db: Session = Depends(get_db)):
+    db_products = (
+        db.query(database_model.Product)
+        .filter(database_model.Product.name.ilike(f"%{name}%"))
+        .all()
+    )
     return db_products
 
 @app.get('/product/{id}')
